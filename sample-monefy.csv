@@ -1,0 +1,9 @@
+date,account,category,amount,currency,converted amount,currency,description
+01/12/2026,Bank,Salary,55000,BDT,55000,BDT,Monthly salary credit
+01/12/2026,Bank,House,-18000,BDT,-18000,BDT,December apartment rent
+02/12/2026,Cash,Food,-420,BDT,-420,BDT,Lunch with colleagues
+02/12/2026,bKash,Bills,-1650,BDT,-1650,BDT,Electricity & Internet bill
+02/12/2026,Cash,Transport,-180,BDT,-180,BDT,Rickshaw & Metro rail
+03/12/2026,Nagad,Food,-850,BDT,-850,BDT,Weekly vegetables & groceries
+03/12/2026,Card,Health,-1200,BDT,-1200,BDT,Pharmacy medicines
+03/12/2026,bKash,Freelance,8500,BDT,8500,BDT,UI design milestone payment
