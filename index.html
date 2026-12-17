@@ -2,7 +2,16 @@
 <html lang="bn" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0c1117" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="হিসাব" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>হিসাব — দৈনন্দিন আয়ব্যয় | Google Sheets Finance App</title>
   <meta name="description" content="Monefy-স্টাইল আধুনিক ও মিনিমাল দৈনন্দিন আয়ব্যয় হিসাব রাখার ওয়েব অ্যাপ, Google Sheets ব্যাকএন্ড এবং CSV ইমপোর্ট সুবিধাসহ।" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1085,9 +1094,118 @@
       .quick-entry-grid { grid-template-columns: 1fr; }
       .donut-center-main { font-size: 20px; }
     }
+
+    /* ============ Polish layer (v2) ============ */
+    html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+    body { min-height: 100vh; overscroll-behavior-y: none; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn, .mini-btn, .nav-tab, .period-pill, .seg-btn, .icon-btn, .action-big, .step-btn, .today-btn, .sync-pill {
+      transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+    }
+    .btn:active, .action-big:active, .fab:active, .bn-item:active { transform: scale(0.97); }
+    .view-section.active { animation: viewIn .22s ease; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* Top progress bar while syncing */
+    .top-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .2s; }
+    .top-progress.active { opacity: 1; }
+    .top-progress::before { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--primary); border-radius: 3px; animation: progressSlide 1.1s ease-in-out infinite; }
+    @keyframes progressSlide { from { left: -40%; } to { left: 100%; } }
+    .sync-dot.syncing { animation: pulseDot 1s ease-in-out infinite; }
+    .sync-dot.offline { background: var(--text-muted); }
+    @keyframes pulseDot { 50% { opacity: .35; } }
+    .sync-pending { display: inline-flex; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--warning-soft); color: var(--warning); font-size: 11px; font-weight: 700; align-items: center; justify-content: center; }
+
+    /* Modals: smooth open + mobile bottom sheet */
+    .modal-backdrop.open { animation: fadeIn .18s ease; }
+    .modal-backdrop.open .modal-dialog { animation: dialogIn .22s cubic-bezier(.2,.8,.2,1); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes dialogIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+    body.modal-open { overflow: hidden; }
+    .confirm-dialog { max-width: 420px; }
+    .confirm-icon { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--expense-soft); color: var(--expense); margin-bottom: 10px; }
+    .confirm-icon.neutral { background: var(--primary-soft); color: var(--primary); }
+    .confirm-msg { color: var(--text-secondary); margin: 6px 0 16px; line-height: 1.6; }
+    .confirm-extra { margin-bottom: 16px; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    /* Toasts */
+    .toast { display: flex; align-items: center; gap: 12px; max-width: min(92vw, 420px); }
+    .toast.success { background: var(--income); color: #fff; }
+    .toast.error { background: var(--expense); color: #fff; }
+    .toast-action { margin-left: auto; color: inherit; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,.16); }
+    [data-theme="dark"] .toast:not(.success):not(.error) .toast-action { background: rgba(0,0,0,.08); }
+    .toast.leaving { opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+
+    /* Bottom navigation + FAB (mobile) */
+    .bottom-nav, .fab { display: none; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr); gap: 2px;
+    }
+    .bn-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; color: var(--text-muted); font-size: 11px; font-weight: 600; line-height: 1.2; }
+    .bn-item svg { width: 21px; height: 21px; }
+    .bn-item.active { color: var(--primary); background: var(--primary-soft); }
+    .fab {
+      position: fixed; right: 18px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 95;
+      width: 56px; height: 56px; border-radius: 18px; align-items: center; justify-content: center;
+      background: var(--expense); color: #fff; box-shadow: 0 10px 24px rgba(225,29,72,.35);
+    }
+    .offline-banner { display: none; margin-bottom: 12px; padding: 9px 14px; border-radius: 12px; background: var(--warning-soft); color: var(--warning); font-weight: 600; font-size: 13px; }
+    .offline-banner.show { display: block; }
+
+    @media (max-width: 760px) {
+      .nav-tabs { display: none; }
+      .bottom-nav { display: grid; }
+      .fab { display: inline-flex; }
+      .app-shell { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .toast-wrap { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); align-items: center; }
+      .topbar { position: sticky; top: 8px; z-index: 50; }
+      .brand-sub { display: none; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-dialog { max-width: none; border-radius: 22px 22px 0 0; max-height: 94vh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+      @keyframes dialogIn { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+    }
+
+    /* Transactions table becomes cards on phones */
+    @media (max-width: 640px) {
+      .table-wrap { border: none; overflow: visible; }
+      .tx-table thead { display: none; }
+      .tx-table, .tx-table tbody { display: block; }
+      .tx-table tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+      .tx-table td { border: none; padding: 0; }
+      .tx-table td.c-check { grid-row: 1 / span 2; grid-column: 1; }
+      .tx-table td.c-cat { grid-row: 1; grid-column: 2; min-width: 0; }
+      .tx-table td.c-amt { grid-row: 1; grid-column: 3; text-align: right; font-size: 15px; }
+      .tx-table td.c-date { grid-row: 2; grid-column: 2; display: flex; gap: 6px; align-items: baseline; }
+      .tx-table td.c-date > div { font-size: 12px !important; font-weight: 500 !important; color: var(--text-muted); }
+      .tx-table td.c-acc { grid-row: 2; grid-column: 3; text-align: right; }
+      .tx-table td.c-note { grid-row: 3; grid-column: 2 / span 2; font-size: 12.5px; max-width: none !important; }
+      .tx-table td.c-note:empty, .tx-table td.c-note.is-empty { display: none; }
+      .tx-table td.c-act { grid-row: 4; grid-column: 1 / -1; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 4px; }
+      .tx-table td.empty-state { grid-column: 1 / -1; }
+      .tx-table tr.is-empty-row { display: block; }
+      .filter-ribbon { gap: 10px; }
+      .period-pills { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; scrollbar-width: none; }
+      .period-pills::-webkit-scrollbar { display: none; }
+      .account-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .account-chips::-webkit-scrollbar { display: none; }
+      .card-header { flex-wrap: wrap; }
+      #tx-search { max-width: none !important; flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
+  <div class="top-progress" id="top-progress" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -1113,12 +1231,15 @@
         <button class="sync-pill" id="btn-sync-status" title="Google Sheet সিঙ্ক সেটিংস">
           <span class="sync-dot" id="sync-dot"></span>
           <span id="sync-text">লোকাল মোড</span>
+          <span class="sync-pending" id="sync-pending" style="display:none;">0</span>
         </button>
         <button class="icon-btn" id="btn-theme" title="থিম পরিবর্তন">
           <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </div>
     </header>
+
+    <div class="offline-banner" id="offline-banner" role="status">ইন্টারনেট নেই — নতুন এন্ট্রি ফোনে/ব্রাউজারে সেভ থাকছে, সংযোগ ফিরলে নিজে থেকেই Google Sheet-এ চলে যাবে।</div>
 
     <!-- Persistent Date & Account Filter Ribbon -->
     <section class="filter-ribbon" id="filter-ribbon" aria-label="তারিখ ও অ্যাকাউন্ট ফিল্টার">
@@ -1299,7 +1420,7 @@
         </div>
 
         <div class="table-wrap">
-          <table>
+          <table class="tx-table">
             <thead>
               <tr>
                 <th style="width:36px;"><input type="checkbox" id="tx-select-all" aria-label="সব নির্বাচন" /></th>
@@ -1667,6 +1788,35 @@
     </div>
   </div>
 
+
+  <!-- Mobile bottom navigation -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="মোবাইল নেভিগেশন">
+    <button class="bn-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>ওভারভিউ</button>
+    <button class="bn-item" data-view="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>লেনদেন</button>
+    <button class="bn-item" data-view="manage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>অ্যাকাউন্ট</button>
+    <button class="bn-item" data-view="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>ইমপোর্ট</button>
+    <button class="bn-item" data-view="sheets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>সেটিংস</button>
+  </nav>
+  <button class="fab" id="fab-add" aria-label="নতুন ব্যয় যোগ করুন" title="নতুন ব্যয়">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- Confirm dialog -->
+  <div class="modal-backdrop" id="modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+    <div class="modal-dialog confirm-dialog">
+      <div class="confirm-icon" id="confirm-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <h2 id="confirm-title" style="margin:0;font-size:18px;">নিশ্চিত করুন</h2>
+      <div class="confirm-msg" id="confirm-msg"></div>
+      <div class="confirm-extra" id="confirm-extra"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">বাতিল</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">হ্যাঁ, নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
 
   <script>
@@ -1818,11 +1968,22 @@
           }
         }
       } catch (e) {}
-      return createDemoState();
+      // প্রথমবার: ডিফল্ট অ্যাকাউন্ট ও ক্যাটাগরি, কিন্তু কোনো ডেমো লেনদেন নয় (Sheet থেকে আসল ডাটা আসবে)
+      const fresh = createDemoState();
+      fresh.transactions = [];
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) fresh.settings.theme = 'dark';
+      } catch (e) {}
+      return fresh;
     }
 
+    let saveWarned = false;
     function saveLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        if (!saveWarned) { saveWarned = true; setTimeout(() => showToast('ডিভাইসের স্টোরেজে সেভ করা যাচ্ছে না', 'error'), 0); }
+      }
     }
 
     /* ============================================================
@@ -1978,13 +2139,61 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function showToast(msg) {
+    function showToast(msg, variant, action) {
       const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
+      if (variant === undefined) {
+        if (/ব্যর্থ|এরর|সঠিক|করা যায়নি|যাচ্ছে না|নির্বাচন করুন|লিখুন|অন্তত/.test(msg)) variant = 'error';
+      }
       const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = msg;
+      el.className = 'toast' + (variant ? ' ' + variant : '');
+      el.setAttribute('role', variant === 'error' ? 'alert' : 'status');
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      let timer;
+      const dismiss = () => {
+        clearTimeout(timer);
+        el.classList.add('leaving');
+        setTimeout(() => el.remove(), 200);
+      };
+      if (action && action.label) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'toast-action';
+        b.textContent = action.label;
+        b.addEventListener('click', () => { dismiss(); action.onClick(); });
+        el.appendChild(b);
+      }
+      while (wrap.children.length >= 3) wrap.firstElementChild.remove();
       wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      timer = setTimeout(dismiss, action ? 6000 : 3200);
+    }
+
+    /* Confirm dialog (Promise-based). extraHtml: optional controls (e.g. reassign select). */
+    let confirmResolver = null;
+    function confirmDialog(opts) {
+      const o = Object.assign({ title: 'নিশ্চিত করুন', message: '', okText: 'হ্যাঁ, নিশ্চিত', cancelText: 'বাতিল', danger: true, extraHtml: '' }, opts || {});
+      document.getElementById('confirm-title').textContent = o.title;
+      document.getElementById('confirm-msg').textContent = o.message;
+      document.getElementById('confirm-extra').innerHTML = o.extraHtml;
+      document.getElementById('confirm-extra').style.display = o.extraHtml ? 'block' : 'none';
+      const ok = document.getElementById('confirm-ok');
+      ok.textContent = o.okText;
+      ok.className = 'btn ' + (o.danger ? 'btn-danger' : 'btn-primary');
+      document.getElementById('confirm-cancel').textContent = o.cancelText;
+      document.getElementById('confirm-icon').classList.toggle('neutral', !o.danger);
+      if (confirmResolver) confirmResolver(false);
+      openModal('modal-confirm');
+      setTimeout(() => document.getElementById('confirm-cancel').focus(), 60);
+      return new Promise(resolve => { confirmResolver = resolve; });
+    }
+    function settleConfirm(value) {
+      const r = confirmResolver;
+      confirmResolver = null;
+      document.getElementById('modal-confirm').classList.remove('open');
+      syncBodyModalClass();
+      if (r) r(value);
     }
 
     /* ============================================================
@@ -1994,11 +2203,66 @@
       return IS_GAS || Boolean(state.settings.gsUrl && state.settings.gsUrl.trim());
     }
 
+    const OUTBOX_KEY = STORAGE_KEY + '_outbox';
+    let outbox = loadOutbox();
+    let sync = { status: '', text: 'লোকাল মোড' };
+    let apiChain = Promise.resolve();
+    let flushing = false;
+    let busyCount = 0;
+
+    function loadOutbox() {
+      try {
+        const raw = localStorage.getItem(OUTBOX_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveOutbox() {
+      try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(outbox)); } catch (e) {}
+    }
+
+    // একসাথে একটাই API কল চলবে — Apps Script-এ রেস কন্ডিশন এড়াতে
+    function runExclusive(fn) {
+      const next = apiChain.then(fn, fn);
+      apiChain = next.catch(() => {});
+      return next;
+    }
+
+    function setBusy(on) {
+      busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+      const bar = document.getElementById('top-progress');
+      if (bar) bar.classList.toggle('active', busyCount > 0);
+    }
+
     function setSyncStatus(status, text) {
+      sync = { status: status || '', text };
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-text');
+      if (!dot || !label) return;
       dot.className = 'sync-dot ' + (status || '');
       label.textContent = text;
+      const pend = document.getElementById('sync-pending');
+      if (pend) {
+        pend.style.display = outbox.length ? 'inline-flex' : 'none';
+        pend.textContent = toBnDigits(outbox.length);
+        pend.title = outbox.length + 'টি পরিবর্তন Sheet-এ পাঠানো বাকি';
+      }
+      const banner = document.getElementById('offline-banner');
+      if (banner) banner.classList.toggle('show', navigator.onLine === false && isSheetsConfigured());
+    }
+
+    function toBnDigits(n) {
+      return String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    }
+
+    function refreshIdleSyncStatus() {
+      if (!isSheetsConfigured()) { setSyncStatus('', 'লোকাল মোড'); return; }
+      if (navigator.onLine === false) { setSyncStatus('offline', 'অফলাইন'); return; }
+      if (outbox.length) { setSyncStatus('syncing', 'অপেক্ষমাণ'); return; }
+      if (sync.status === 'connected') { setSyncStatus('connected', 'Sheet সিঙ্কড'); return; }
+      if (sync.status === 'error') { setSyncStatus('error', sync.text); return; }
+      if (sync.status === 'syncing' && busyCount > 0) return;
+      setSyncStatus('', 'Sheet যুক্ত');
     }
 
     async function callSheetsApi(action, payload) {
@@ -2035,29 +2299,77 @@
       }
     }
 
+    // প্রতিটি পরিবর্তন আগে লোকালে সেভ হয়, তারপর আউটবক্সে জমা হয়ে ক্রমানুসারে Sheet-এ যায়।
+    // নেট না থাকলে হারায় না — সংযোগ ফিরলে নিজে থেকে পাঠানো হয়।
     async function autoSyncAction(action, payload) {
       saveLocal();
       if (!isSheetsConfigured() || !state.settings.autoSync) return;
-      setSyncStatus('syncing', 'সিঙ্ক হচ্ছে...');
-      try {
-        const res = await callSheetsApi(action, payload);
-        if (res && res.ok) {
-          state.settings.lastSyncedAt = new Date().toISOString();
-          saveLocal();
-          setSyncStatus('connected', 'Sheet সিঙ্কড');
-          updateSheetsPanelStatus();
-        } else {
-          setSyncStatus('error', 'সিঙ্ক ব্যর্থ');
-          showToast('Google Sheet সিঙ্ক এরর: ' + (res && res.error ? res.error : 'Unknown'));
-        }
-      } catch (err) {
-        setSyncStatus('error', 'অফলাইন');
+      if (action === 'upsertTransaction' && payload && payload.item) {
+        // একই লেনদেনের পুরোনো অপেক্ষমাণ আপডেট বাদ দিয়ে শুধু সর্বশেষটা রাখা
+        outbox = outbox.filter(op => !(op.action === 'upsertTransaction' && op.payload && op.payload.item && op.payload.item.id === payload.item.id));
       }
+      outbox.push({ action, payload: payload || {}, tries: 0, at: Date.now() });
+      saveOutbox();
+      await flushOutbox();
     }
 
-    async function pullFromSheets() {
+    function isNetworkError(err) {
+      return err && (err.name === 'TypeError' || /Failed to fetch|NetworkError|Load failed|network/i.test(err.message || ''));
+    }
+
+    function flushOutbox() {
+      if (!isSheetsConfigured() || !outbox.length) { refreshIdleSyncStatus(); return Promise.resolve(true); }
+      return runExclusive(async () => {
+        if (flushing) return !outbox.length;
+        flushing = true;
+        setBusy(true);
+        try {
+          while (outbox.length) {
+            if (navigator.onLine === false) { setSyncStatus('offline', 'অফলাইন'); return false; }
+            const op = outbox[0];
+            setSyncStatus('syncing', 'সিঙ্ক হচ্ছে...');
+            try {
+              const res = await callSheetsApi(op.action, op.payload);
+              if (res && res.ok) {
+                outbox.shift();
+                saveOutbox();
+                state.settings.lastSyncedAt = new Date().toISOString();
+                saveLocal();
+              } else {
+                op.tries = (op.tries || 0) + 1;
+                if (op.tries >= 3) {
+                  outbox.shift();
+                  showToast('একটি পরিবর্তন Sheet-এ পাঠানো যায়নি: ' + ((res && res.error) || 'Unknown'), 'error');
+                }
+                saveOutbox();
+                if (op.tries < 3) { setSyncStatus('error', 'সিঙ্ক ব্যর্থ'); return false; }
+              }
+            } catch (err) {
+              setSyncStatus(isNetworkError(err) ? 'offline' : 'error', isNetworkError(err) ? 'অফলাইন' : 'সিঙ্ক ব্যর্থ');
+              return false;
+            }
+          }
+          setSyncStatus('connected', 'Sheet সিঙ্কড');
+          updateLastSyncLabel();
+          return true;
+        } finally {
+          flushing = false;
+          setBusy(false);
+        }
+      });
+    }
+
+    async function pullFromSheets(silent) {
       if (!isSheetsConfigured()) { showToast('আগে Google Apps Script URL দিন'); return; }
+      // আগে না-পাঠানো লোকাল পরিবর্তনগুলো পাঠাই, নইলে Sheet থেকে আনলে সেগুলো হারিয়ে যেত
+      const flushed = await flushOutbox();
+      if (!flushed) {
+        if (!silent) showToast('কিছু পরিবর্তন এখনো Sheet-এ যায়নি, তাই আপাতত লোকাল ডাটাই দেখানো হচ্ছে', 'error');
+        return;
+      }
+      return runExclusive(async () => {
       setSyncStatus('syncing', 'লোড হচ্ছে...');
+      setBusy(true);
       try {
         const res = await callSheetsApi('getAll', {});
         if (!res || !res.ok) throw new Error((res && res.error) || 'Failed');
@@ -2068,18 +2380,25 @@
         if (d.settings && d.settings.currency) state.settings.currency = d.settings.currency;
         state.settings.lastSyncedAt = new Date().toISOString();
         saveLocal();
+        if (ui.accountId !== 'all' && !state.accounts.some(a => a.id === ui.accountId)) ui.accountId = 'all';
         setSyncStatus('connected', 'Sheet সিঙ্কড');
         renderAll();
-        showToast('Google Sheet থেকে সব ডাটা লোড হয়েছে');
+        if (!silent) showToast('Google Sheet থেকে সব ডাটা লোড হয়েছে', 'success');
       } catch (err) {
-        setSyncStatus('error', 'কানেকশন ব্যর্থ');
-        showToast('ডাটা আনতে ব্যর্থ: ' + err.message);
+        const net = isNetworkError(err);
+        setSyncStatus(net ? 'offline' : 'error', net ? 'অফলাইন' : 'কানেকশন ব্যর্থ');
+        if (!silent || !net) showToast('ডাটা আনতে ব্যর্থ: ' + (net ? 'ইন্টারনেট সংযোগ নেই' : err.message), 'error');
+      } finally {
+        setBusy(false);
       }
+      });
     }
 
     async function pushAllToSheets() {
       if (!isSheetsConfigured()) { showToast('আগে Google Apps Script URL দিন'); return; }
+      return runExclusive(async () => {
       setSyncStatus('syncing', 'আপলোড হচ্ছে...');
+      setBusy(true);
       try {
         const res = await callSheetsApi('syncAll', {
           accounts: state.accounts,
@@ -2088,15 +2407,24 @@
           settings: { currency: state.settings.currency }
         });
         if (!res || !res.ok) throw new Error((res && res.error) || 'Failed');
+        // পুরো ডাটা রিপ্লেস হয়ে গেছে, তাই অপেক্ষমাণ ছোট আপডেটগুলোর আর দরকার নেই
+        outbox = [];
+        saveOutbox();
         state.settings.lastSyncedAt = new Date().toISOString();
         saveLocal();
         setSyncStatus('connected', 'Sheet সিঙ্কড');
-        updateSheetsPanelStatus();
-        showToast('সব ডাটা সফলভাবে Google Sheet-এ পাঠানো হয়েছে');
+        updateLastSyncLabel();
+        showToast('সব ডাটা সফলভাবে Google Sheet-এ পাঠানো হয়েছে', 'success');
+        return true;
       } catch (err) {
-        setSyncStatus('error', 'আপলোড ব্যর্থ');
-        showToast('পুশ ব্যর্থ: ' + err.message);
+        const net = isNetworkError(err);
+        setSyncStatus(net ? 'offline' : 'error', net ? 'অফলাইন' : 'আপলোড ব্যর্থ');
+        showToast('পুশ ব্যর্থ: ' + (net ? 'ইন্টারনেট সংযোগ নেই' : err.message), 'error');
+        return false;
+      } finally {
+        setBusy(false);
       }
+      });
     }
 
     /* ============================================================
@@ -2395,7 +2723,7 @@
 
       const tbody = document.getElementById('tx-table-body');
       if (!txs.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">কোনো লেনদেন পাওয়া যায়নি।</td></tr>';
+        tbody.innerHTML = '<tr class="is-empty-row"><td colspan="7" class="empty-state">' + (state.transactions.length ? 'এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।' : 'এখনো কোনো লেনদেন নেই — উপরের ফর্ম বা + বাটন দিয়ে প্রথম এন্ট্রি দিন।') + '</td></tr>';
       } else {
         tbody.innerHTML = txs.map(tx => {
           const cat = getCategoryById(tx.categoryId);
@@ -2403,28 +2731,28 @@
           const checked = ui.selectedTxIds.has(tx.id) ? 'checked' : '';
           return `
             <tr>
-              <td><input type="checkbox" class="tx-check" data-tx-check="${escapeHtml(tx.id)}" ${checked} /></td>
-              <td class="tabular" style="white-space:nowrap;">
+              <td class="c-check"><input type="checkbox" class="tx-check" data-tx-check="${escapeHtml(tx.id)}" ${checked} aria-label="নির্বাচন" /></td>
+              <td class="tabular c-date" style="white-space:nowrap;">
                 <div style="font-weight:600;">${fmtDateDisplay(tx.date)}</div>
                 <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(tx.time || '')}</div>
               </td>
-              <td>
+              <td class="c-cat">
                 <div style="display:flex;align-items:center;gap:8px;">
                   <span class="chip-icon" style="width:26px;height:26px;border-radius:8px;background:${escapeHtml(cat.color)};">${svgIcon(cat.icon, 13)}</span>
                   <span style="font-weight:600;">${escapeHtml(cat.name)}</span>
                 </div>
               </td>
-              <td>
+              <td class="c-acc">
                 <span class="tx-meta-badge">
                   <span style="color:${escapeHtml(acc.color)};display:inline-flex;">${svgIcon(acc.icon, 12)}</span>
                   ${escapeHtml(acc.name)}
                 </span>
               </td>
-              <td style="max-width:240px;color:var(--text-secondary);">${escapeHtml(tx.note || '—')}</td>
-              <td class="tabular" style="text-align:right;font-weight:700;color:${tx.type === 'income' ? 'var(--income)' : 'var(--expense)'};white-space:nowrap;">
+              <td class="c-note${tx.note ? '' : ' is-empty'}" style="max-width:240px;color:var(--text-secondary);">${escapeHtml(tx.note || '—')}</td>
+              <td class="tabular c-amt" style="text-align:right;font-weight:700;color:${tx.type === 'income' ? 'var(--income)' : 'var(--expense)'};white-space:nowrap;">
                 ${tx.type === 'income' ? '+' : '−'}${fmtMoney(tx.amount)}
               </td>
-              <td style="text-align:right;white-space:nowrap;">
+              <td class="c-act" style="text-align:right;white-space:nowrap;">
                 <div class="tx-actions" style="justify-content:flex-end;">
                   <button class="mini-btn" data-edit-tx="${escapeHtml(tx.id)}" title="এডিট">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -2441,6 +2769,12 @@
         }).join('');
       }
 
+      // যেগুলো আর নেই সেগুলো সিলেকশন থেকে বাদ
+      const existing = new Set(state.transactions.map(t => t.id));
+      ui.selectedTxIds.forEach(id => { if (!existing.has(id)) ui.selectedTxIds.delete(id); });
+      const selAll = document.getElementById('tx-select-all');
+      selAll.checked = txs.length > 0 && txs.every(t => ui.selectedTxIds.has(t.id));
+      selAll.indeterminate = !selAll.checked && txs.some(t => ui.selectedTxIds.has(t.id));
       updateBulkDeleteBtn();
     }
 
@@ -2534,8 +2868,23 @@
     /* ============================================================
        10. MODALS: TRANSACTION, ACCOUNT, CATEGORY
     ============================================================ */
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    let lastFocusEl = null;
+    function syncBodyModalClass() {
+      document.body.classList.toggle('modal-open', !!document.querySelector('.modal-backdrop.open'));
+    }
+    function openModal(id) {
+      if (!document.querySelector('.modal-backdrop.open')) lastFocusEl = document.activeElement;
+      document.getElementById(id).classList.add('open');
+      syncBodyModalClass();
+    }
+    function closeModal(id) {
+      if (id === 'modal-confirm') { settleConfirm(false); return; }
+      document.getElementById(id).classList.remove('open');
+      syncBodyModalClass();
+      if (!document.querySelector('.modal-backdrop.open') && lastFocusEl && typeof lastFocusEl.focus === 'function') {
+        try { lastFocusEl.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
 
     function openTxModal(type, existingTx) {
       const isEdit = Boolean(existingTx);
@@ -2988,12 +3337,46 @@
     }
 
     function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
+      // অ্যান্ড্রয়েড অ্যাপের ভেতরে থাকলে নেটিভ ব্রিজ দিয়ে Downloads-এ সেভ
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+        try {
+          const ok = window.AndroidBridge.saveFile(filename, (mime && mime.indexOf('csv') !== -1 ? '\ufeff' : '') + content, mime || 'text/plain');
+          if (ok === false) showToast('ফাইল সেভ করা যায়নি', 'error');
+          return;
+        } catch (e) {}
+      }
+      const blob = new Blob([(mime && mime.indexOf('csv') !== -1 ? '\ufeff' : '') + content], { type: mime });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    async function copyText(text) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+        try { if (window.AndroidBridge.copyText(text) !== false) return true; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e2) { return false; }
+      }
     }
 
     /* ============================================================
@@ -3128,21 +3511,25 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
       if (IS_GAS) {
         directNotice.style.display = 'block';
         badge.textContent = 'Google Apps Script (সরাসরি)';
-        setSyncStatus('connected', 'Sheet সংযুক্ত');
       } else if (state.settings.gsUrl) {
         directNotice.style.display = 'none';
         badge.textContent = 'Web App API যুক্ত';
-        setSyncStatus('connected', 'Sheet সিঙ্কড');
       } else {
         directNotice.style.display = 'none';
         badge.textContent = 'লোকাল মোড';
-        setSyncStatus('', 'লোকাল মোড');
       }
+      refreshIdleSyncStatus();
+      updateLastSyncLabel();
+    }
 
+    function updateLastSyncLabel() {
       const lastEl = document.getElementById('gs-last-sync');
-      lastEl.textContent = state.settings.lastSyncedAt
+      if (!lastEl) return;
+      let txt = state.settings.lastSyncedAt
         ? 'সর্বশেষ সিঙ্ক: ' + new Date(state.settings.lastSyncedAt).toLocaleString('bn-BD')
-        : 'এখনো Google Sheet-এর সাথে সিঙ্ক করা হয়নি (সব ডাটা ব্রাউজারে সেভ আছে)।';
+        : 'এখনো Google Sheet-এর সাথে সিঙ্ক করা হয়নি (সব ডাটা এই ডিভাইসে সেভ আছে)।';
+      if (outbox.length) txt += ' • ' + toBnDigits(outbox.length) + 'টি পরিবর্তন পাঠানো বাকি';
+      lastEl.textContent = txt;
     }
 
     /* ============================================================
@@ -3154,13 +3541,30 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
       document.getElementById('theme-icon').innerHTML = t === 'dark'
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
         : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', t === 'dark' ? '#0c1117' : '#0f766e'));
+      if (window.AndroidBridge && typeof window.AndroidBridge.setSystemBars === 'function') {
+        try { window.AndroidBridge.setSystemBars(t === 'dark'); } catch (e) {}
+      }
     }
+
+    // অ্যান্ড্রয়েডের Back বাটন: আগে খোলা ডায়ালগ বন্ধ, তারপর ওভারভিউতে ফেরা, তারপর অ্যাপ থেকে বের হওয়া
+    window.hisabHandleBack = function () {
+      const open = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      if (open.length) { closeModal(open[open.length - 1].id); return true; }
+      if (ui.view !== 'overview') { switchView('overview'); return true; }
+      return false;
+    };
 
     function switchView(viewName) {
       ui.view = viewName;
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+      document.querySelectorAll('.nav-tab, .bn-item').forEach(b => {
+        const on = b.dataset.view === viewName;
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
       document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === 'view-' + viewName));
       renderAll();
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderAll() {
@@ -3175,8 +3579,20 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
        14. EVENT LISTENERS
     ============================================================ */
     // Navigation
-    document.querySelectorAll('.nav-tab').forEach(btn => {
+    document.querySelectorAll('.nav-tab, .bn-item').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('fab-add').addEventListener('click', () => openTxModal(ui.chartMode === 'income' && ui.view === 'overview' ? 'income' : 'expense'));
+
+    // Confirm dialog buttons
+    document.getElementById('confirm-ok').addEventListener('click', () => settleConfirm(true));
+    document.getElementById('confirm-cancel').addEventListener('click', () => settleConfirm(false));
+
+    // Keyboard: Esc closes the top-most modal
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const open = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      if (open.length) { e.preventDefault(); closeModal(open[open.length - 1].id); }
     });
     document.getElementById('btn-sync-status').addEventListener('click', () => switchView('sheets'));
     document.getElementById('btn-see-all-tx').addEventListener('click', () => switchView('transactions'));
@@ -3292,6 +3708,10 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
         note: document.getElementById('tx-note').value.trim(),
         createdAt: new Date().toISOString()
       };
+      if (existingId) {
+        const prev = state.transactions.find(t => t.id === existingId);
+        if (prev && prev.createdAt) item.createdAt = prev.createdAt;
+      }
 
       if (existingId) {
         const idx = state.transactions.findIndex(t => t.id === existingId);
@@ -3306,14 +3726,29 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
       await autoSyncAction('upsertTransaction', { item });
     });
 
+    async function deleteTxWithUndo(id) {
+      const removed = state.transactions.find(t => t.id === id);
+      if (!removed) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      ui.selectedTxIds.delete(id);
+      renderAll();
+      showToast('লেনদেন মুছে ফেলা হয়েছে', '', {
+        label: 'ফিরিয়ে আনুন',
+        onClick: async () => {
+          if (!state.transactions.some(t => t.id === removed.id)) state.transactions.push(removed);
+          renderAll();
+          showToast('লেনদেন ফিরিয়ে আনা হয়েছে', 'success');
+          await autoSyncAction('upsertTransaction', { item: removed });
+        }
+      });
+      await autoSyncAction('deleteTransaction', { id });
+    }
+
     document.getElementById('btn-tx-delete').addEventListener('click', async () => {
       const id = document.getElementById('tx-id').value;
       if (!id) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
       closeModal('modal-tx');
-      renderAll();
-      showToast('লেনদেন মুছে ফেলা হয়েছে');
-      await autoSyncAction('deleteTransaction', { id });
+      await deleteTxWithUndo(id);
     });
 
     // Quick Inline CMS Entry
@@ -3385,18 +3820,19 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
       }
       const delBtn = e.target.closest('[data-del-tx]');
       if (delBtn) {
-        const id = delBtn.dataset.delTx;
-        state.transactions = state.transactions.filter(t => t.id !== id);
-        ui.selectedTxIds.delete(id);
-        renderAll();
-        showToast('লেনদেন মুছে ফেলা হয়েছে');
-        await autoSyncAction('deleteTransaction', { id });
+        await deleteTxWithUndo(delBtn.dataset.delTx);
       }
     });
 
     document.getElementById('btn-bulk-delete').addEventListener('click', async () => {
       const ids = Array.from(ui.selectedTxIds);
       if (!ids.length) return;
+      const ok = await confirmDialog({
+        title: ids.length + 'টি লেনদেন মুছবেন?',
+        message: 'নির্বাচিত লেনদেনগুলো এই ডিভাইস ও Google Sheet দুই জায়গা থেকেই মুছে যাবে। এটা আর ফেরানো যাবে না।',
+        okText: 'মুছে ফেলুন'
+      });
+      if (!ok) return;
       state.transactions = state.transactions.filter(t => !ui.selectedTxIds.has(t.id));
       ui.selectedTxIds.clear();
       document.getElementById('tx-select-all').checked = false;
@@ -3427,10 +3863,25 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
       if (dAcc) {
         if (state.accounts.length <= 1) { showToast('অন্তত একটি অ্যাকাউন্ট থাকতে হবে'); return; }
         const id = dAcc.dataset.delAcc;
+        const acc = state.accounts.find(a => a.id === id);
+        const linked = state.transactions.filter(t => t.accountId === id);
+        const others = state.accounts.filter(a => a.id !== id);
+        const extra = linked.length ? `<div class="field"><label for="confirm-move-target">এই অ্যাকাউন্টের ${toBnDigits(linked.length)}টি লেনদেন কোথায় সরাবেন?</label>
+            <select id="confirm-move-target" class="select">${others.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('')}</select></div>` : '';
+        const ok = await confirmDialog({
+          title: `"${acc ? acc.name : 'অ্যাকাউন্ট'}" মুছবেন?`,
+          message: linked.length ? 'অ্যাকাউন্টটি মুছে যাবে, তবে এর লেনদেনগুলো হারাবে না — নিচে বেছে নেওয়া অ্যাকাউন্টে চলে যাবে।' : 'এই অ্যাকাউন্টে কোনো লেনদেন নেই। এটি মুছে ফেলা হবে।',
+          okText: 'মুছে ফেলুন',
+          extraHtml: extra
+        });
+        if (!ok) return;
+        const moveTo = linked.length ? (document.getElementById('confirm-move-target') || {}).value || others[0].id : '';
+        linked.forEach(t => { t.accountId = moveTo; });
         state.accounts = state.accounts.filter(a => a.id !== id);
         if (ui.accountId === id) ui.accountId = 'all';
         renderAll();
-        showToast('অ্যাকাউন্ট মুছে ফেলা হয়েছে');
+        showToast('অ্যাকাউন্ট মুছে ফেলা হয়েছে', 'success');
+        for (const t of linked) await autoSyncAction('upsertTransaction', { item: t });
         await autoSyncAction('deleteAccount', { id });
         return;
       }
@@ -3446,9 +3897,25 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
           showToast('প্রতিটি ধরনে অন্তত একটি ক্যাটাগরি থাকতে হবে');
           return;
         }
+        const linked = state.transactions.filter(t => t.categoryId === id);
+        const others = state.categories.filter(c => c.id !== id && target && c.type === target.type);
+        const extra = linked.length ? `<div class="field"><label for="confirm-move-target">এই ক্যাটাগরির ${toBnDigits(linked.length)}টি লেনদেন কোন ক্যাটাগরিতে যাবে?</label>
+            <select id="confirm-move-target" class="select">${others.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')}</select></div>` : '';
+        const ok = await confirmDialog({
+          title: `"${target ? target.name : 'ক্যাটাগরি'}" মুছবেন?`,
+          message: linked.length ? 'ক্যাটাগরিটি মুছে যাবে, তবে এর লেনদেনগুলো নিচে বেছে নেওয়া ক্যাটাগরিতে চলে যাবে।' : 'এই ক্যাটাগরিতে কোনো লেনদেন নেই। এটি মুছে ফেলা হবে।',
+          okText: 'মুছে ফেলুন',
+          extraHtml: extra
+        });
+        if (!ok) return;
+        const moveTo = linked.length ? (document.getElementById('confirm-move-target') || {}).value || others[0].id : '';
+        linked.forEach(t => { t.categoryId = moveTo; });
         state.categories = state.categories.filter(c => c.id !== id);
+        if (ui.selectedCategoryId === id) ui.selectedCategoryId = null;
+        if (ui.txCatFilter === id) ui.txCatFilter = 'all';
         renderAll();
-        showToast('ক্যাটাগরি মুছে ফেলা হয়েছে');
+        showToast('ক্যাটাগরি মুছে ফেলা হয়েছে', 'success');
+        for (const t of linked) await autoSyncAction('upsertTransaction', { item: t });
         await autoSyncAction('deleteCategory', { id });
       }
     });
@@ -3604,18 +4071,35 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
         try {
           const data = JSON.parse(reader.result);
           if (!Array.isArray(data.accounts) || !Array.isArray(data.categories) || !Array.isArray(data.transactions)) throw new Error('Invalid');
-          state.accounts = data.accounts;
-          state.categories = data.categories;
-          state.transactions = data.transactions;
-          saveLocal();
-          renderAll();
-          showToast('JSON ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
+          restoreBackup(data);
         } catch (err) {
           showToast('সঠিক ব্যাকআপ JSON ফাইল নয়');
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     });
+
+    async function restoreBackup(data) {
+      const connected = isSheetsConfigured();
+      const ok = await confirmDialog({
+        title: 'ব্যাকআপ রিস্টোর করবেন?',
+        message: `ব্যাকআপে ${toBnDigits(data.transactions.length)}টি লেনদেন আছে। বর্তমান সব ডাটা এগুলো দিয়ে বদলে যাবে` + (connected ? ', এবং Google Sheet-ও একই ডাটায় আপডেট হবে।' : '।'),
+        okText: 'রিস্টোর করুন',
+        danger: false
+      });
+      if (!ok) return;
+      state.accounts = data.accounts;
+      state.categories = data.categories;
+      state.transactions = data.transactions;
+      ui.accountId = 'all';
+      ui.selectedCategoryId = null;
+      saveLocal();
+      renderAll();
+      showToast('JSON ব্যাকআপ সফলভাবে রিস্টোর হয়েছে', 'success');
+      if (connected) await pushAllToSheets();
+    }
+
 
     // Google Sheets Settings Events
     document.getElementById('btn-gs-save-test').addEventListener('click', async () => {
@@ -3637,8 +4121,9 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
         const res = await callSheetsApi('ping', {});
         if (res && res.ok) {
           setSyncStatus('connected', 'Sheet সংযুক্ত');
-          showToast('Google Sheet সফলভাবে কানেক্ট হয়েছে!');
+          showToast('Google Sheet সফলভাবে কানেক্ট হয়েছে!', 'success');
           updateSheetsPanelStatus();
+          flushOutbox();
         } else {
           setSyncStatus('error', 'কানেকশন ব্যর্থ');
           showToast('কানেকশন ব্যর্থ: ' + ((res && res.error) || 'URL যাচাই করুন'));
@@ -3659,15 +4144,18 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
     document.getElementById('btn-gs-push').addEventListener('click', pushAllToSheets);
 
     document.getElementById('btn-copy-codegs').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(CODE_GS_SNIPPET);
-        showToast('Code.gs ক্লিপবোর্ডে কপি হয়েছে!');
-      } catch (e) {
-        showToast('কপি করা যায়নি, নিচের বক্স থেকে সিলেক্ট করে কপি করুন');
-      }
+      if (await copyText(CODE_GS_SNIPPET)) showToast('Code.gs ক্লিপবোর্ডে কপি হয়েছে!', 'success');
+      else showToast('কপি করা যায়নি, নিচের বক্স থেকে সিলেক্ট করে কপি করুন');
     });
 
-    document.getElementById('btn-load-demo').addEventListener('click', () => {
+    document.getElementById('btn-load-demo').addEventListener('click', async () => {
+      const ok = await confirmDialog({
+        title: 'ডেমো ডাটা লোড করবেন?',
+        message: 'এই ডিভাইসের বর্তমান অ্যাকাউন্ট, ক্যাটাগরি ও লেনদেন ডেমো ডাটা দিয়ে বদলে যাবে (Google Sheet-এ কিছু পাঠানো হবে না)। পরে "Google Sheet থেকে আনুন" চাপলে আসল ডাটা ফিরে আসবে।',
+        okText: 'ডেমো লোড করুন',
+        danger: false
+      });
+      if (!ok) return;
       const keepSettings = state.settings;
       state = createDemoState();
       state.settings = keepSettings;
@@ -3677,7 +4165,16 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
     });
 
     document.getElementById('btn-clear-all').addEventListener('click', async () => {
+      if (!state.transactions.length) { showToast('মোছার মতো কোনো লেনদেন নেই'); return; }
+      const willSync = isSheetsConfigured() && state.settings.autoSync;
+      const ok = await confirmDialog({
+        title: 'সব লেনদেন মুছবেন?',
+        message: `মোট ${toBnDigits(state.transactions.length)}টি লেনদেন মুছে যাবে` + (willSync ? ' — এই ডিভাইস এবং Google Sheet দুই জায়গা থেকেই।' : '।') + ' আগে JSON ব্যাকআপ নিয়ে রাখা ভালো। এটা আর ফেরানো যাবে না।',
+        okText: 'সব মুছে ফেলুন'
+      });
+      if (!ok) return;
       state.transactions = [];
+      ui.selectedTxIds.clear();
       saveLocal();
       renderAll();
       showToast('সব লেনদেন মুছে ফেলা হয়েছে');
@@ -3691,9 +4188,24 @@ function jsonOut(o) { return ContentService.createTextOutput(JSON.stringify(o)).
     updateSheetsPanelStatus();
     renderAll();
 
-    // Auto-sync live data from Google Sheets on startup
+    // Auto-sync live data from Google Sheets on startup (আগে অপেক্ষমাণ পরিবর্তন পাঠায়, তারপর আনে)
     if (isSheetsConfigured() && state.settings.autoSync) {
-      pullFromSheets();
+      setSyncStatus('syncing', 'সংযোগ হচ্ছে...');
+      pullFromSheets(true);
+    }
+
+    window.addEventListener('online', () => {
+      refreshIdleSyncStatus();
+      if (isSheetsConfigured() && state.settings.autoSync) flushOutbox().then(ok => { if (ok) pullFromSheets(true); });
+    });
+    window.addEventListener('offline', () => refreshIdleSyncStatus());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && outbox.length && state.settings.autoSync) flushOutbox();
+    });
+
+    // Offline-ready PWA (শুধু সাধারণ ওয়েবসাইট হিসেবে খোলা হলে; Apps Script বা অ্যান্ড্রয়েড অ্যাপের ভেতরে নয়)
+    if ('serviceWorker' in navigator && !IS_GAS && !window.AndroidBridge && /^https?:$/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
   })();
   </script>
