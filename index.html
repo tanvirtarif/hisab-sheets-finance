@@ -1584,8 +1584,8 @@
 
           <div class="two-col" style="margin-bottom:14px;">
             <div class="field">
-              <label for="gs-secret">API Secret (ঐচ্ছিক)</label>
-              <input id="gs-secret" class="input" type="password" placeholder="যদি Code.gs-এ সেট করে থাকেন" />
+              <label for="gs-secret">গোপন চাবি (API Secret)</label>
+              <input id="gs-secret" class="input" type="password" autocomplete="off" placeholder="Apps Script-এ যে চাবি সেট করেছেন" />
             </div>
             <div class="field">
               <label for="setting-currency">মুদ্রা (Currency)</label>
@@ -2271,7 +2271,7 @@
           google.script.run
             .withSuccessHandler(resolve)
             .withFailureHandler(err => reject(new Error(err.message || 'Apps Script error')))
-            .serverApi(action, payload || {});
+            .serverApi(action, payload || {}, state.settings.gsSecret || '');
         });
       }
 
@@ -2281,22 +2281,15 @@
       const body = Object.assign({ action }, payload || {});
       if (state.settings.gsSecret) body.secret = state.settings.gsSecret;
 
-      if (action === 'getAll' || action === 'ping') {
-        const sep = url.includes('?') ? '&' : '?';
-        const qs = `action=${encodeURIComponent(action)}` + (state.settings.gsSecret ? `&secret=${encodeURIComponent(state.settings.gsSecret)}` : '');
-        const res = await fetch(url + sep + qs, { method: 'GET', redirect: 'follow' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
-      } else {
-        const res = await fetch(url, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(body)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return await res.json();
-      }
+      // সব অনুরোধ POST-এ যায়, যাতে গোপন চাবি কখনো URL-এ না থাকে
+      const res = await fetch(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
     }
 
     // প্রতিটি পরিবর্তন আগে লোকালে সেভ হয়, তারপর আউটবক্সে জমা হয়ে ক্রমানুসারে Sheet-এ যায়।
@@ -2335,6 +2328,11 @@
                 saveOutbox();
                 state.settings.lastSyncedAt = new Date().toISOString();
                 saveLocal();
+              } else if (res && res.code === 'UNAUTHORIZED') {
+                // চাবি ভুল বা দেওয়া নেই: পরিবর্তনটা ফেলে না দিয়ে রেখে দিই, চাবি ঠিক হলে চলে যাবে
+                setSyncStatus('error', 'গোপন চাবি দরকার');
+                showToast('Sheet-এ পাঠাতে গোপন চাবি লাগবে। Google Sheet ট্যাবে চাবিটা দিন, পরিবর্তনগুলো জমা আছে।', 'error');
+                return false;
               } else {
                 op.tries = (op.tries || 0) + 1;
                 if (op.tries >= 3) {
@@ -3390,7 +3388,8 @@ const HEADERS = {
   Categories: ['id', 'name', 'type', 'icon', 'color'],
   Settings: ['key', 'value']
 };
-const API_SECRET = '';
+// গোপন চাবি: Project Settings → Script Properties-এ API_SECRET নামে রাখুন (কোডে নয়)
+function apiSecret() { return String(PropertiesService.getScriptProperties().getProperty('API_SECRET') || ''); }
 function getSS() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SPREADSHEET_ID); }
 
 function doGet(e) {
@@ -3410,11 +3409,14 @@ function doPost(e) {
   } catch (err) { return jsonOut({ ok: false, error: err.message }); }
 }
 
-function serverApi(action, payload) { return executeAction(action, payload || {}); }
+function serverApi(action, payload, secret) {
+  if (!apiSecret() || secret !== apiSecret()) return { ok: false, code: 'UNAUTHORIZED', error: 'Unauthorized' };
+  return executeAction(action, payload || {});
+}
 
 function handleApi(action, params, body) {
   try {
-    if (API_SECRET && ((body && body.secret) || params.secret) !== API_SECRET) return jsonOut({ ok: false, error: 'Unauthorized' });
+    if (!apiSecret() || ((body && body.secret) || params.secret) !== apiSecret()) return jsonOut({ ok: false, code: 'UNAUTHORIZED', error: 'Unauthorized' });
     return jsonOut(executeAction(action, body || params || {}));
   } catch (err) { return jsonOut({ ok: false, error: err.message }); }
 }
